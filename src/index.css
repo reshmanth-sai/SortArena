@@ -1,0 +1,176 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+JP:wght@400;600;700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display-serif: "Playfair Display", "Noto Serif JP", serif;
+  --font-display-sans: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Core styling resets and transitions */
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+/* Master smooth transitions for elements across mode shifts */
+main,
+header,
+footer,
+div,
+section,
+h1,
+h2,
+h3,
+p,
+span,
+button,
+input,
+svg,
+a,
+pre {
+  transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --- LIGHT THEME DRIFT ANIMATION --- */
+@keyframes atmospheric-drift {
+  0% { transform: translate(0px, 0px) scale(1); opacity: 0.15; }
+  50% { transform: translate(35px, -45px) scale(1.15); opacity: 0.28; }
+  100% { transform: translate(-25px, 25px) scale(0.9); opacity: 0.15; }
+}
+
+.animate-drift {
+  animation: atmospheric-drift 22s infinite alternate ease-in-out;
+}
+
+/* --- DARK THEME AURORA ANIMATIONS --- */
+@keyframes float-slow-one {
+  0% { transform: translate(0px, 0px) scale(1); opacity: 0.2; }
+  33% { transform: translate(45px, -65px) scale(1.2); opacity: 0.35; }
+  66% { transform: translate(-35px, 35px) scale(0.85); opacity: 0.15; }
+  100% { transform: translate(0px, 0px) scale(1); opacity: 0.2; }
+}
+
+@keyframes float-slow-two {
+  0% { transform: translate(0px, 0px) scale(1); opacity: 0.25; }
+  50% { transform: translate(-55px, 55px) scale(1.25); opacity: 0.4; }
+  100% { transform: translate(0px, 0px) scale(1); opacity: 0.25; }
+}
+
+@keyframes float-slow-three {
+  0% { transform: translate(0px, 0px) scale(1); opacity: 0.15; }
+  45% { transform: translate(65px, 45px) scale(0.9); opacity: 0.3; }
+  100% { transform: translate(0px, 0px) scale(1); opacity: 0.15; }
+}
+
+.animate-float-1 {
+  animation: float-slow-one 18s infinite alternate ease-in-out;
+}
+
+.animate-float-2 {
+  animation: float-slow-two 24s infinite alternate ease-in-out;
+}
+
+.animate-float-3 {
+  animation: float-slow-three 16s infinite alternate ease-in-out;
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 20s linear infinite;
+}
+
+/* --- THEMED RANGE SLIDERS --- */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Light Theme Slider Track & Thumb */
+.light-slider input[type="range"]::-webkit-slider-runnable-track {
+  background: #E8DDD5;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.light-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -4px;
+  background-color: #B36A42; /* Kohaku Amber */
+  height: 16px;
+  width: 16px;
+  border-radius: 50%;
+  border: 2px solid #FFFDF9;
+  box-shadow: 0 2px 8px rgba(91, 70, 54, 0.2);
+  transition: transform 0.1s, background-color 0.1s;
+}
+
+.light-slider input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  background-color: #D78B95; /* Sakura Rose hover */
+}
+
+/* Dark Theme Slider Track & Thumb */
+.dark-slider input[type="range"]::-webkit-slider-runnable-track {
+  background: rgba(255, 255, 255, 0.1);
+  height: 8px;
+  border-radius: 4px;
+}
+
+.dark-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -6px;
+  background-color: #06b6d4; /* Cyan 500 */
+  height: 16px;
+  width: 16px;
+  border-radius: 50%;
+  border: 2px solid #030712;
+  box-shadow: 0 2px 8px rgba(6, 182, 212, 0.4);
+  transition: transform 0.1s, background-color 0.1s;
+}
+
+.dark-slider input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  background-color: #f43f5e; /* Rose 500 hover */
+}
+
+/* --- THEMED SCROLLBARS --- */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+body.dark-theme::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+body.dark-theme::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08); /* Dark subtle */
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+body.light-theme::-webkit-scrollbar-track {
+  background: rgba(91, 70, 54, 0.04);
+}
+
+body.light-theme::-webkit-scrollbar-thumb {
+  background: rgba(91, 70, 54, 0.12); /* Light warm branch theme */
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
