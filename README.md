@@ -1,6 +1,6 @@
-# 🌌 SortArena
+# 🌌 SortClash
 
-**SortArena** is a state-of-the-art, interactive sorting algorithm visualizer designed to bring computational complexity to life. Built with a premium, responsive glassmorphic dashboard design, it lets students and developers visualize, compare, and hear sorting processes in real time.
+**SortClash** is a state-of-the-art, interactive sorting algorithm visualizer designed to bring computational complexity to life. Built with a premium, responsive glassmorphic dashboard design, it lets students and developers visualize, compare, and hear sorting processes in real time.
 
 ---
 
@@ -11,7 +11,7 @@
 * **Side-by-Side Race Mode**: Synced computational race tracks to compare execution timelines, swap frequencies, and space/time efficiencies of any two algorithms side-by-side.
 
 ### 2. Context-Specific State Pointers
-Unlike standard visualizers that only show bars, SortArena updates live auxiliary state panels:
+Unlike standard visualizers that only show bars, SortClash updates live auxiliary state panels:
 * **Radix Buckets**: Stacked numbers flow progressively into Radix digit columns ($0-9$). Highlights active digit places (ones, tens, hundreds) on values while dimming others.
 * **Frequency Maps**: A responsive frequency tracking grid for Counting Sort, automatically glowing when items are counted or placed.
 * **Loop State Telemetry**: Live telemetry pill cards tracking outer passes ($i$), inner loops ($j$), minimum values ($minIdx$), or insertion values ($key$) with smooth progress indicators.

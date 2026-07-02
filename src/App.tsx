@@ -679,7 +679,7 @@ export default function App() {
                 <h1 className="text-2xl md:text-3.5xl font-extrabold font-display-sans tracking-tight select-none">
                   <span className={isLight ? 'text-[#5B4636]' : 'text-slate-100'}>Sort</span>
                   <span className={`bg-gradient-to-r ${isLight ? 'from-[#B36A42] to-[#D78B95]' : 'from-cyan-400 via-indigo-400 to-pink-400'} bg-clip-text text-transparent`}>
-                    Arena
+                    Clash
                   </span>
                 </h1>
               </div>
@@ -1117,7 +1117,7 @@ export default function App() {
         {/* Decorative footer tagline */}
         <footer className={`relative z-10 w-full mt-8 pt-5 border-t flex items-center justify-center text-[11px] font-mono transition-colors duration-300 ${isLight ? 'border-[#E8DDD5] text-[#8A7261]' : 'border-white/5 text-slate-500'}`}>
           <div className="text-center">
-            <span>SortArena &mdash; Visualize sorting algorithms in real time.</span>
+            <span>SortClash &mdash; Visualize sorting algorithms in real time.</span>
           </div>
         </footer>
 
