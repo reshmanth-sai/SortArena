@@ -122,29 +122,31 @@ export default function App() {
     });
   };
 
-  // Recalculate max array size based on left column width
-  const updateMaxArraySize = () => {
-    if (!leftColumnRef.current) return;
-    const containerWidth = leftColumnRef.current.clientWidth;
-    const padding = 48; // padding of stage bento card (px-6/p-6 is 24px * 2)
-    const minBarWidth = 20; // min width per bar + gap for legibility
-    
-    let availableWidth = containerWidth - padding;
-    if (appMode === 'race') {
-      availableWidth = (availableWidth - 24) / 2; // Subtract space/gap between arenas
-    }
-    
-    const calculatedMax = Math.max(5, Math.floor(availableWidth / minBarWidth));
-    const roundedMax = Math.max(5, Math.floor(calculatedMax / 5) * 5);
-    
-    setMaxArraySize(roundedMax);
-  };
-
+  // Recalculate max array size based on left column width using ResizeObserver
   useEffect(() => {
-    updateMaxArraySize();
-    window.addEventListener('resize', updateMaxArraySize);
+    if (!leftColumnRef.current) return;
+
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const containerWidth = entry.contentRect.width;
+        const padding = 48; // padding of stage bento card (px-6/p-6 is 24px * 2)
+        const minBarWidth = 20; // min width per bar + gap for legibility
+        
+        let availableWidth = containerWidth - padding;
+        if (appMode === 'race') {
+          availableWidth = (availableWidth - 24) / 2; // Subtract space/gap between arenas
+        }
+        
+        const calculatedMax = Math.max(5, Math.floor(availableWidth / minBarWidth));
+        const roundedMax = Math.max(5, Math.floor(calculatedMax / 5) * 5);
+        
+        setMaxArraySize(roundedMax);
+      }
+    });
+
+    observer.observe(leftColumnRef.current);
     return () => {
-      window.removeEventListener('resize', updateMaxArraySize);
+      observer.disconnect();
     };
   }, [appMode]);
 

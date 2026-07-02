@@ -43,8 +43,8 @@ export default function VisualizerCanvas({
 
   // Performance-optimized transition configurations
   const transitionConfig = useMemo(() => {
-    if (arrayLength > 20) {
-      return { type: 'tween', duration: 0.2, ease: 'easeInOut' };
+    if (arrayLength > 15) {
+      return { type: 'tween', duration: 0.15, ease: 'easeOut' };
     }
     return isLight
       ? { type: 'spring', stiffness: 120, damping: 20, mass: 0.9 }
@@ -418,6 +418,8 @@ export default function VisualizerCanvas({
           }
 
           // Define premium 3D-like animation targets for swapping and comparing states
+          // If array length is large, bypass scale/rotate transforms to prevent rendering lags
+          const isLargeArray = arrayLength > 15;
           const animationTarget = {
             y: isSwapping
               ? swapDirection === 'up'
@@ -426,7 +428,9 @@ export default function VisualizerCanvas({
                 ? 12
                 : -12
               : 0,
-            scale: isSwapping
+            scale: isLargeArray
+              ? 1
+              : isSwapping
               ? swapDirection === 'up'
                 ? 1.12
                 : swapDirection === 'down'
@@ -435,7 +439,9 @@ export default function VisualizerCanvas({
               : isComparing
               ? 1.04
               : 1,
-            rotate: isSwapping
+            rotate: isLargeArray
+              ? 0
+              : isSwapping
               ? swapDirection === 'up'
                 ? 3
                 : swapDirection === 'down'
@@ -444,14 +450,21 @@ export default function VisualizerCanvas({
               : 0,
           };
 
-          const customTransition = {
-            layout: transitionConfig,
-            y: isSwapping 
-              ? { type: 'spring', stiffness: 180, damping: 15 } 
-              : { type: 'spring', stiffness: 200, damping: 20 },
-            scale: { type: 'spring', stiffness: 200, damping: 18 },
-            rotate: { type: 'spring', stiffness: 180, damping: 12 },
-          };
+          const customTransition = isLargeArray
+            ? {
+                layout: transitionConfig,
+                y: { type: 'tween', duration: 0.15, ease: 'easeOut' },
+                scale: { type: 'tween', duration: 0.15, ease: 'easeOut' },
+                rotate: { type: 'tween', duration: 0.15, ease: 'easeOut' },
+              }
+            : {
+                layout: transitionConfig,
+                y: isSwapping 
+                  ? { type: 'spring', stiffness: 180, damping: 15 } 
+                  : { type: 'spring', stiffness: 200, damping: 20 },
+                scale: { type: 'spring', stiffness: 200, damping: 18 },
+                rotate: { type: 'spring', stiffness: 180, damping: 12 },
+              };
 
           const cursorClass = onReorderElement ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer';
           const barKey = elementIds ? elementIds[idx] : `fallback-${idx}-${value}`;
