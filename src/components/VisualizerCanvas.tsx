@@ -472,7 +472,7 @@ export default function VisualizerCanvas({
           return (
             <motion.div
               key={barKey}
-              layout
+              layout={isLargeArray ? 'position' : true}
               id={`array-bar-${idx}`}
               className={`relative flex flex-col items-center justify-end flex-1 max-w-[45px] rounded-lg border transition-shadow duration-200 ${cursorClass} ${barStyle}`}
               style={{ 

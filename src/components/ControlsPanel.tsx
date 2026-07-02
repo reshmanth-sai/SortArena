@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { useState, useEffect } from 'react';
 import { Play, Pause, ChevronLeft, ChevronRight, RotateCcw, Shuffle, Activity, Sparkles, Sliders, ListFilter, Volume2, VolumeX, Download } from 'lucide-react';
 import BentoCard from './BentoCard';
 import { AlgorithmType } from '../types';
@@ -89,6 +90,27 @@ export default function ControlsPanel({
 }: ControlsPanelProps) {
   const isLight = theme === 'washi';
   const percentage = totalSteps > 1 ? ((currentStepIndex / (totalSteps - 1)) * 100).toFixed(0) : '0';
+
+  // Local state to keep track of the slider value during drag to avoid performance chokes
+  const [localSize, setLocalSize] = useState(arraySize);
+
+  // Sync local size when arraySize prop changes from elsewhere (like URL params loading)
+  useEffect(() => {
+    setLocalSize(arraySize);
+  }, [arraySize]);
+
+  // Debounce the array size updates to prevent heavy generator execution on every pixel of dragging
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      if (localSize !== arraySize) {
+        setArraySize(localSize);
+      }
+    }, 120); // 120ms debounce window
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [localSize, arraySize, setArraySize]);
 
   // Theme aesthetic variables
   const containerTextStyle = isLight ? 'text-[#5B4636]' : 'text-slate-100';
@@ -269,8 +291,8 @@ export default function ControlsPanel({
           <div className={`flex flex-col gap-2 ${isLight ? 'light-slider' : 'dark-slider'}`}>
             {/* Input range slider for Array size selection */}
             <div className="flex justify-between items-center text-[10px] font-mono">
-              <span className={subTextStyle}>Array size ({arraySize} elements):</span>
-              <span className={`font-semibold ${accentTextStyle}`}>{arraySize}</span>
+              <span className={subTextStyle}>Array size ({localSize} elements):</span>
+              <span className={`font-semibold ${accentTextStyle}`}>{localSize}</span>
             </div>
             <input
               id="array-size-selector-range"
@@ -278,9 +300,9 @@ export default function ControlsPanel({
               min={5}
               max={maxArraySize}
               step={1}
-              value={arraySize}
+              value={localSize}
               onChange={(e) => {
-                setArraySize(Number(e.target.value));
+                setLocalSize(Number(e.target.value));
               }}
               className="accent-[#7A9277] h-2 w-full bg-zinc-300 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer"
             />
