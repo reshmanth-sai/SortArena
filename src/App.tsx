@@ -46,7 +46,7 @@ export default function App() {
   const [inArena, setInArena] = useState<boolean>(() => readSearchParams().get('app') === '1');
   const [landingTheme, setLandingTheme] = useState<ThemeKey>(() => {
     const fromUrl = readSearchParams().get('theme');
-    return isThemeKey(fromUrl) ? fromUrl : 'midnight';
+    return isThemeKey(fromUrl) ? fromUrl : 'washi';
   });
 
   // Browser back / forward moves between the landing page and the arena.

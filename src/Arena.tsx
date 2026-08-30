@@ -231,7 +231,7 @@ export default function Arena({ onExit }: ArenaProps) {
   const [activeAlgorithm, setActiveAlgorithm] = useState<AlgorithmType>(urlParams.algo ?? 'quicksort');
   
   // Theme state: midnight | washi | nordic | cyberpunk
-  const [theme, setTheme] = useState<'midnight' | 'washi' | 'nordic' | 'cyberpunk'>(urlParams.theme ?? 'midnight');
+  const [theme, setTheme] = useState<'midnight' | 'washi' | 'nordic' | 'cyberpunk'>(urlParams.theme ?? 'washi');
 
   // Audio Synthesizer custom waveform selection state
   const [waveform, setWaveform] = useState<OscillatorType>('sine');
