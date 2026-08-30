@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/components/landing/LandingPage.tsx"
+        ],
+        "createdAt": "2026-08-28T09:52:31.833Z",
+        "reason": "landingTheme.ts wordmark token: deliberate per-theme brand gradient (logo + 2 headline highlights), not a lazy default"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "src/components/VisualizerCanvas.tsx"
+        ],
+        "createdAt": "2026-08-28T10:10:53.399Z",
+        "reason": "2 of 4 pre-existing per-theme compare/swap/pivot operation colors (Nordic, Cyberpunk) land in purple/violet - same semantic system as landingTheme.ts demo tokens, matches README's own theme identities, not an unexamined default"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "animate-bounce",
+        "files": [
+          "src/components/VisualizerCanvas.tsx"
+        ],
+        "createdAt": "2026-08-28T10:10:53.423Z",
+        "reason": "pre-existing pivot-arrow indicator, identical across all 4 themes - a consistent attention cue for the single most important element on screen, not a decorative entrance-transition bounce"
+      }
+    ]
+  }
+}

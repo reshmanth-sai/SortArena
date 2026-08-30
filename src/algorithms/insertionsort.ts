@@ -27,7 +27,16 @@ export const InsertionSortDefinition: AlgorithmDefinition = {
   ]
 };
 
-export function* insertionSortGenerator(arr: number[]): Generator<Snapshot> {
+/**
+ * `ids` is mutated in lockstep with `array`: every write to a slot also writes
+ * the moving element's identity into that slot. The trace runner samples it at
+ * each yield, which is what lets the UI animate a bar instead of remounting it,
+ * and what makes stability observable for repeated values.
+ */
+export function* insertionSortGenerator(
+  arr: number[],
+  ids: string[] = arr.map((_, i) => `el-${i}`),
+): Generator<Snapshot> {
   const array = [...arr];
   const n = array.length;
 
@@ -44,6 +53,7 @@ export function* insertionSortGenerator(arr: number[]): Generator<Snapshot> {
 
   for (let i = 1; i < n; i++) {
     const key = array[i];
+    const keyId = ids[i];
 
     yield {
       array: [...array],
@@ -82,6 +92,10 @@ export function* insertionSortGenerator(arr: number[]): Generator<Snapshot> {
       };
 
       array[j + 1] = array[j];
+      // The key itself lives in a local, so its identity travels with the hole
+      // it left behind. That keeps every id inside a frame unique.
+      ids[j + 1] = ids[j];
+      ids[j] = keyId;
 
       yield {
         array: [...array],
@@ -109,6 +123,7 @@ export function* insertionSortGenerator(arr: number[]): Generator<Snapshot> {
     }
 
     array[j + 1] = key;
+    ids[j + 1] = keyId;
 
     yield {
       array: [...array],

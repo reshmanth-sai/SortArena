@@ -24,7 +24,16 @@ export const BubbleSortDefinition: AlgorithmDefinition = {
   ]
 };
 
-export function* bubbleSortGenerator(arr: number[]): Generator<Snapshot> {
+/**
+ * `ids` is mutated in lockstep with `array`: every write to a slot also writes
+ * the moving element's identity into that slot. The trace runner samples it at
+ * each yield, which is what lets the UI animate a bar instead of remounting it,
+ * and what makes stability observable for repeated values.
+ */
+export function* bubbleSortGenerator(
+  arr: number[],
+  ids: string[] = arr.map((_, i) => `el-${i}`),
+): Generator<Snapshot> {
   const array = [...arr];
   const n = array.length;
 
@@ -82,6 +91,9 @@ export function* bubbleSortGenerator(arr: number[]): Generator<Snapshot> {
         const temp = array[j];
         array[j] = array[j + 1];
         array[j + 1] = temp;
+        const tempId = ids[j];
+        ids[j] = ids[j + 1];
+        ids[j + 1] = tempId;
         swapped = true;
 
         yield {

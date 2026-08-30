@@ -60,7 +60,7 @@ export default function CodePanel({ code, activeLine, theme }: CodePanelProps) {
             key={index}
             ref={isActive ? activeLineRef : null}
             id={`pseudocode-line-${index}`}
-            className={`flex items-start gap-2.5 py-1 px-2.5 rounded-md transition-all duration-300 ${activeLineClass}`}
+            className={`flex items-start gap-2.5 py-1 px-2.5 rounded-lg transition-all duration-300 ${activeLineClass}`}
           >
             <span className="text-[9px] w-4 opacity-40 select-none text-right font-mono self-center">
               {index + 1}

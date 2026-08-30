@@ -4,9 +4,11 @@
  */
 
 import { useState, useEffect } from 'react';
-import { Play, Pause, ChevronLeft, ChevronRight, RotateCcw, Shuffle, Activity, Sparkles, Sliders, ListFilter, Volume2, VolumeX, Download } from 'lucide-react';
+import { Play, Pause, ChevronLeft, ChevronRight, RotateCcw, Shuffle, Activity, Sliders, Volume2, VolumeX, Download, Flame } from 'lucide-react';
 import BentoCard from './BentoCard';
 import { AlgorithmType } from '../types';
+import { ALGORITHMS, ALGORITHM_ORDER } from '../algorithms';
+import { PRESETS } from '../utils/dataEngine';
 
 interface ControlsPanelProps {
   currentStepIndex: number;
@@ -52,6 +54,14 @@ interface ControlsPanelProps {
 
   // Snapshots Exporting Action:
   onExportSnapshots: () => void;
+
+  // Vector shaping:
+  /** Applies a preset shape; null asks for a fresh random vector. */
+  onApplyPreset: (vector: number[] | null) => void;
+  /** Loads the arrangement that makes the selected algorithm work hardest. */
+  onLoadWorstCase: () => void;
+  worstCaseLabel: string;
+  worstCaseWhy: string;
 }
 
 export default function ControlsPanel({
@@ -86,7 +96,11 @@ export default function ControlsPanel({
   setWaveform,
   audioScale,
   setAudioScale,
-  onExportSnapshots
+  onExportSnapshots,
+  onApplyPreset,
+  onLoadWorstCase,
+  worstCaseLabel,
+  worstCaseWhy
 }: ControlsPanelProps) {
   const isLight = theme === 'washi';
   const percentage = totalSteps > 1 ? ((currentStepIndex / (totalSteps - 1)) * 100).toFixed(0) : '0';
@@ -206,31 +220,26 @@ export default function ControlsPanel({
             <span className={`font-mono uppercase tracking-wider text-[10px] font-medium transition-colors duration-500 ${subTextStyle}`}>
               Active Algorithm:
             </span>
-            <div 
-              className={`flex flex-row overflow-x-auto gap-1 p-1 rounded-xl border transition-all duration-500 no-scrollbar ${pillBackdropStyle}`}
-              style={{ scrollbarWidth: 'none' }}
+            {/* A grid rather than a horizontal scroller: the scrollbar was hidden,
+                so on narrower panels the last algorithms looked like they did
+                not exist at all. */}
+            <div
+              className={`grid grid-cols-4 gap-1 p-1 rounded-xl border transition-all duration-500 ${pillBackdropStyle}`}
             >
-              {(['quicksort', 'mergesort', 'bubblesort', 'insertionsort', 'selectionsort', 'countingsort', 'radixsort'] as const).map((algo) => {
+              {ALGORITHM_ORDER.map((algo) => {
                 const isActive = activeAlgorithm === algo;
-                const algoNames = {
-                  quicksort: 'Quick',
-                  mergesort: 'Merge',
-                  bubblesort: 'Bubble',
-                  insertionsort: 'Insert',
-                  selectionsort: 'Select',
-                  countingsort: 'Counting',
-                  radixsort: 'Radix'
-                };
                 return (
                   <button
                     key={algo}
                     id={`solver-tabs-${algo}`}
                     onClick={() => onChangeAlgorithm(algo)}
-                    className={`py-1.5 px-3 rounded-lg text-[10px] font-semibold text-center transition-all duration-300 shrink-0 flex-1 min-w-[72px] cursor-pointer ${
+                    title={ALGORITHMS[algo].definition.name}
+                    aria-pressed={isActive}
+                    className={`py-1.5 px-2 rounded-lg text-[10px] font-semibold text-center transition-all duration-300 w-full cursor-pointer ${
                       isActive ? modeActiveStyle : modeInactiveStyle
                     }`}
                   >
-                    {algoNames[algo]}
+                    {ALGORITHMS[algo].short}
                   </button>
                 );
               })}
@@ -251,13 +260,11 @@ export default function ControlsPanel({
                   onChange={(e) => setAlgoA(e.target.value as any)}
                   className={`px-2 py-1.5 rounded-lg text-xs font-medium outline-hidden font-mono border transition-all duration-500 ${selectStyle}`}
                 >
-                  <option value="quicksort">QuickSort</option>
-                  <option value="mergesort">Merge Sort</option>
-                  <option value="bubblesort">Bubble Sort</option>
-                  <option value="insertionsort">Insertion Sort</option>
-                  <option value="selectionsort">Selection Sort</option>
-                  <option value="countingsort">Counting Sort</option>
-                  <option value="radixsort">Radix Sort</option>
+                  {ALGORITHM_ORDER.map((algo) => (
+                    <option key={algo} value={algo}>
+                      {ALGORITHMS[algo].definition.name}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div className="flex flex-col gap-1">
@@ -268,13 +275,11 @@ export default function ControlsPanel({
                   onChange={(e) => setAlgoB(e.target.value as any)}
                   className={`px-2 py-1.5 rounded-lg text-xs font-medium outline-hidden font-mono border transition-all duration-500 ${selectStyle}`}
                 >
-                  <option value="quicksort">QuickSort</option>
-                  <option value="mergesort">Merge Sort</option>
-                  <option value="bubblesort">Bubble Sort</option>
-                  <option value="insertionsort">Insertion Sort</option>
-                  <option value="selectionsort">Selection Sort</option>
-                  <option value="countingsort">Counting Sort</option>
-                  <option value="radixsort">Radix Sort</option>
+                  {ALGORITHM_ORDER.map((algo) => (
+                    <option key={algo} value={algo}>
+                      {ALGORITHMS[algo].definition.name}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -322,123 +327,42 @@ export default function ControlsPanel({
             />
           </div>
 
-          {/* Preset options */}
+          {/* Preset vector shapes, driven by the PRESETS table in dataEngine */}
           <div className="flex flex-col gap-1 mt-0.5">
             <span className={`text-[9px] font-mono uppercase tracking-wider ${subTextStyle}`}>Presets:</span>
             <div className="flex gap-1.5 flex-wrap">
-              <button
-                onClick={() => {
-                  const arr = Array.from({ length: arraySize }, (_, i) => 10 + (arraySize - i) * 3);
-                  setCustomDataString(arr.join(', '));
-                }}
-                className={`px-2 py-1 rounded text-[9px] font-mono font-bold border transition-all cursor-pointer ${
-                  isLight 
-                    ? 'bg-[#FAF8F5] border-[#E8DDD5] text-[#5B4636] hover:bg-[#FAF8F5]/80' 
-                    : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
-                }`}
-              >
-                Reversed
-              </button>
-              <button
-                onClick={() => {
-                  const arr = Array.from({ length: arraySize }, (_, i) => 10 + i * 3);
-                  if (arr.length > 3) {
-                    const temp = arr[2];
-                    arr[2] = arr[3];
-                    arr[3] = temp;
-                  }
-                  setCustomDataString(arr.join(', '));
-                }}
-                className={`px-2 py-1 rounded text-[9px] font-mono font-bold border transition-all cursor-pointer ${
-                  isLight 
-                    ? 'bg-[#FAF8F5] border-[#E8DDD5] text-[#5B4636] hover:bg-[#FAF8F5]/80' 
-                    : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
-                }`}
-              >
-                Nearly Sorted
-              </button>
-              <button
-                onClick={() => {
-                  const arr = Array.from({ length: arraySize }, (_, i) => 10 + (i % 3) * 15);
-                  setCustomDataString(arr.join(', '));
-                }}
-                className={`px-2 py-1 rounded text-[9px] font-mono font-bold border transition-all cursor-pointer ${
-                  isLight 
-                    ? 'bg-[#FAF8F5] border-[#E8DDD5] text-[#5B4636] hover:bg-[#FAF8F5]/80' 
-                    : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
-                }`}
-              >
-                Few Unique
-              </button>
-              <button
-                onClick={() => {
-                  const segments = 3;
-                  const segmentSize = Math.ceil(arraySize / segments);
-                  const arr = Array.from({ length: arraySize }, (_, i) => {
-                    const segmentIndex = Math.floor(i / segmentSize);
-                    return 15 + (i % segmentSize) * 8 + segmentIndex * 4;
-                  });
-                  setCustomDataString(arr.join(', '));
-                }}
-                className={`px-2 py-1 rounded text-[9px] font-mono font-bold border transition-all cursor-pointer ${
-                  isLight 
-                    ? 'bg-[#FAF8F5] border-[#E8DDD5] text-[#5B4636] hover:bg-[#FAF8F5]/80' 
-                    : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
-                }`}
-              >
-                Sawtooth
-              </button>
-              <button
-                onClick={() => {
-                  const mid = Math.floor(arraySize / 2);
-                  const arr = Array.from({ length: arraySize }, (_, i) => {
-                    const distFromMid = Math.abs(i - mid);
-                    return 95 - distFromMid * 5;
-                  });
-                  setCustomDataString(arr.join(', '));
-                }}
-                className={`px-2 py-1 rounded text-[9px] font-mono font-bold border transition-all cursor-pointer ${
-                  isLight 
-                    ? 'bg-[#FAF8F5] border-[#E8DDD5] text-[#5B4636] hover:bg-[#FAF8F5]/80' 
-                    : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
-                }`}
-              >
-                Pyramid
-              </button>
-              <button
-                onClick={() => {
-                  const halfSize = Math.floor(arraySize / 2);
-                  const arr = Array.from({ length: arraySize }, (_, i) => {
-                    const isSecondHalf = i >= halfSize;
-                    const subIdx = isSecondHalf ? i - halfSize : i;
-                    const subLength = isSecondHalf ? arraySize - halfSize : halfSize;
-                    const mid = Math.floor(subLength / 2);
-                    const distFromMid = Math.abs(subIdx - mid);
-                    return 85 - distFromMid * 7;
-                  });
-                  setCustomDataString(arr.join(', '));
-                }}
-                className={`px-2 py-1 rounded text-[9px] font-mono font-bold border transition-all cursor-pointer ${
-                  isLight 
-                    ? 'bg-[#FAF8F5] border-[#E8DDD5] text-[#5B4636] hover:bg-[#FAF8F5]/80' 
-                    : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
-                }`}
-              >
-                Double Peak
-              </button>
-              <button
-                onClick={() => {
-                  setCustomDataString('');
-                }}
-                className={`px-2 py-1 rounded text-[9px] font-mono font-bold border transition-all cursor-pointer ${
-                  isLight 
-                    ? 'bg-[#FAF8F5] border-[#E8DDD5] text-[#5B4636] hover:bg-[#FAF8F5]/80' 
-                    : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
-                }`}
-              >
-                Random
-              </button>
+              {PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  onClick={() => onApplyPreset(preset.build(arraySize))}
+                  title={preset.hint}
+                  className={`px-2 py-1 rounded text-[9px] font-mono font-bold border transition-all cursor-pointer ${
+                    isLight
+                      ? 'bg-[#FAF8F5] border-[#E8DDD5] text-[#5B4636] hover:bg-[#FAF8F5]/80'
+                      : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
             </div>
+          </div>
+
+          {/* Worst case: loads the arrangement the active algorithm handles least well */}
+          <div className="flex flex-col gap-1.5 mt-1">
+            <button
+              id="worst-case-btn"
+              onClick={onLoadWorstCase}
+              className={`flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-[10px] font-bold border transition-all cursor-pointer active:scale-95 ${
+                isLight
+                  ? 'bg-[#B36A42]/10 border-[#B36A42]/30 text-[#8D4A27] hover:bg-[#B36A42]/15'
+                  : 'bg-amber-500/10 border-amber-500/30 text-amber-300 hover:bg-amber-500/15'
+              }`}
+            >
+              <Flame size={12} className="stroke-[2.5]" />
+              Load worst case &mdash; {worstCaseLabel}
+            </button>
+            <p className={`text-[10px] font-mono leading-relaxed ${subTextStyle}`}>{worstCaseWhy}</p>
           </div>
         </div>
 
@@ -619,37 +543,20 @@ export default function ControlsPanel({
           isLight ? 'bg-[#FAF8F5] border-[#E8DDD5] text-[#81634b]' : 'bg-black/20 border-white/5 text-slate-400'
         }`}>
           {!isRaceMode ? (
-            activeAlgorithm === 'quicksort' ? (
-              <>
-                <div className="flex justify-between items-center font-mono uppercase text-[9px] mb-1 font-bold">
-                  <span className={isLight ? 'text-[#5B4636]' : 'text-slate-200'}>Auxiliary Depth</span>
-                  <span className={isLight ? 'text-[#B36A42]' : 'text-emerald-400'}>O(log N) Space</span>
-                </div>
-                <p className="font-mono text-[10px] transition-all duration-500">
-                  Stack memory is beautifully partitioned natively into O(log n) recursive frames during partition tree walks.
-                </p>
-              </>
-            ) : activeAlgorithm === 'mergesort' ? (
-              <>
-                <div className="flex justify-between items-center font-mono uppercase text-[9px] mb-1 font-bold">
-                  <span className={isLight ? 'text-[#5B4636]' : 'text-slate-200'}>Merge Complexity</span>
-                  <span className={isLight ? 'text-[#B36A42]' : 'text-emerald-400'}>O(N) Auxiliary Space</span>
-                </div>
-                <p className="font-mono text-[10px] transition-all duration-700">
-                  Requires temporary arrays during combining step, maintaining sub-array sizes proportional to total elements.
-                </p>
-              </>
-            ) : (
-              <>
-                <div className="flex justify-between items-center font-mono uppercase text-[9px] mb-1 font-bold">
-                  <span className={isLight ? 'text-[#5B4636]' : 'text-slate-200'}>Bubble Space</span>
-                  <span className={isLight ? 'text-[#B36A42]' : 'text-emerald-400'}>O(1) In-Place</span>
-                </div>
-                <p className="font-mono text-[10px] transition-all duration-700">
-                  Performs local swap sweeps. Simple algorithm that has O(n²) comparisons, optimizing early via swapped check flags.
-                </p>
-              </>
-            )
+            <>
+              <div className="flex justify-between items-center font-mono uppercase text-[9px] mb-1 font-bold">
+                <span className={isLight ? 'text-[#5B4636]' : 'text-slate-200'}>
+                  {ALGORITHMS[activeAlgorithm].definition.name} memory
+                </span>
+                <span className={isLight ? 'text-[#B36A42]' : 'text-emerald-400'}>
+                  {ALGORITHMS[activeAlgorithm].definition.complexity.space}{' '}
+                  {ALGORITHMS[activeAlgorithm].inPlace ? 'in-place' : 'auxiliary'}
+                </span>
+              </div>
+              <p className="font-mono text-[10px] transition-all duration-500">
+                {ALGORITHMS[activeAlgorithm].spaceNote}
+              </p>
+            </>
           ) : (
             <>
               <div className="flex justify-between items-center font-mono uppercase text-[9px] mb-1 font-bold">

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
+  <defs>
+    <linearGradient id="idle" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#0e7490" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="compare" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#0891b2"/><stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="pivot" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22d3ee"/><stop offset="52%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f472b6"/>
+    </linearGradient>
+    <radialGradient id="orbA" cx="50%" cy="50%">
+      <stop offset="0%" stop-color="#0e7490" stop-opacity="0.45"/><stop offset="100%" stop-color="#0e7490" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbB" cx="50%" cy="50%">
+      <stop offset="0%" stop-color="#6d28d9" stop-opacity="0.42"/><stop offset="100%" stop-color="#6d28d9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="1200" fill="#030712"/>
+
+  <g transform="translate(0,285)">
+    <ellipse cx="170" cy="90" rx="470" ry="400" fill="url(#orbA)"/>
+    <ellipse cx="1040" cy="580" rx="520" ry="420" fill="url(#orbB)"/>
+
+    <g transform="translate(80, 74)">
+      <rect width="56" height="56" rx="16" fill="#06b6d4" fill-opacity="0.12" stroke="#22d3ee" stroke-opacity="0.35" stroke-width="2"/>
+      <path d="M15 31 L28 24 L41 31 L28 38 Z" fill="#22d3ee"/>
+      <path d="M15 22 L28 15 L41 22 L28 29 Z" fill="#22d3ee" fill-opacity="0.5"/>
+      <text x="76" y="39" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#f1f5f9">Sort</text>
+      <text x="147" y="39" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="url(#word)">Clash</text>
+    </g>
+
+    <text x="80" y="235" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="54" font-weight="700" fill="#f8fafc">Stop reading</text>
+    <text x="80" y="296" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="54" font-weight="700" fill="#f8fafc">about sorting.</text>
+    <text x="80" y="357" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="54" font-weight="700" fill="url(#word)">Watch it happen.</text>
+
+    <text x="82" y="412" font-family="Menlo, Monaco, monospace" font-size="19" fill="#94a3b8">8 algorithms &#183; traced frame by frame</text>
+
+    <g font-family="Menlo, Monaco, monospace" font-size="15" fill="#67e8f9">
+      <rect x="80" y="448" width="142" height="36" rx="12" fill="#06b6d4" fill-opacity="0.10" stroke="#22d3ee" stroke-opacity="0.28"/>
+      <text x="99" y="471">no account</text>
+      <rect x="234" y="448" width="130" height="36" rx="12" fill="#06b6d4" fill-opacity="0.10" stroke="#22d3ee" stroke-opacity="0.28"/>
+      <text x="253" y="471">no install</text>
+      <rect x="376" y="448" width="168" height="36" rx="12" fill="#06b6d4" fill-opacity="0.10" stroke="#22d3ee" stroke-opacity="0.28"/>
+      <text x="395" y="471">100% in-browser</text>
+    </g>
+
+    <rect x="608" y="74" width="512" height="470" rx="26" fill="#000000" fill-opacity="0.45" stroke="#ffffff" stroke-opacity="0.10" stroke-width="2"/>
+    <text x="640" y="118" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#e2e8f0">QuickSort</text>
+    <text x="1088" y="118" text-anchor="end" font-family="Menlo, Monaco, monospace" font-size="13" fill="#64748b">frame 148 / 383</text>
+    <g transform="translate(-20,0) scale(0.96,1)"><rect x="640.0" y="361.2" width="17.4" height="108.8" rx="5" fill="url(#idle)"/><rect x="665.4" y="271.6" width="17.4" height="198.4" rx="5" fill="url(#idle)"/><rect x="690.8" y="380.4" width="17.4" height="89.6" rx="5" fill="url(#idle)"/><rect x="716.2" y="230.0" width="17.4" height="240.0" rx="5" fill="url(#idle)"/><rect x="741.6" y="326.0" width="17.4" height="144.0" rx="5" fill="url(#idle)"/><rect x="767.0" y="178.8" width="17.4" height="291.2" rx="5" fill="url(#compare)"/><rect x="792.4" y="348.4" width="17.4" height="121.6" rx="5" fill="url(#idle)"/><rect x="817.8" y="290.8" width="17.4" height="179.2" rx="5" fill="url(#idle)"/><rect x="843.2" y="204.4" width="17.4" height="265.6" rx="5" fill="url(#compare)"/><rect x="868.6" y="374.0" width="17.4" height="96.0" rx="5" fill="url(#idle)"/><rect x="894.0" y="252.4" width="17.4" height="217.6" rx="5" fill="url(#idle)"/><rect x="919.4" y="313.2" width="17.4" height="156.8" rx="5" fill="url(#idle)"/><rect x="944.8" y="239.6" width="17.4" height="230.4" rx="5" fill="url(#idle)"/><rect x="970.2" y="338.8" width="17.4" height="131.2" rx="5" fill="url(#idle)"/><rect x="995.6" y="191.6" width="17.4" height="278.4" rx="5" fill="url(#pivot)"/><rect x="1021.0" y="354.8" width="17.4" height="115.2" rx="5" fill="url(#idle)"/><rect x="1046.4" y="278.0" width="17.4" height="192.0" rx="5" fill="url(#idle)"/><rect x="1071.8" y="303.6" width="17.4" height="166.4" rx="5" fill="url(#idle)"/><rect x="1097.2" y="217.2" width="17.4" height="252.8" rx="5" fill="url(#idle)"/><rect x="1122.6" y="329.2" width="17.4" height="140.8" rx="5" fill="url(#idle)"/></g>
+    <line x1="640" y1="494" x2="1088" y2="494" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2"/>
+    <text x="640" y="522" font-family="Menlo, Monaco, monospace" font-size="13" fill="#94a3b8">96 compares &#183; 41 swaps &#183; pivot at index 14</text>
+  </g>
+</svg>

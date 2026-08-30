@@ -37,7 +37,16 @@ export const QuickSortDefinition: AlgorithmDefinition = {
  * Generator for QuickSort.
  * Yields state Snapshots at each key operation.
  */
-export function* quickSortGenerator(arr: number[]): Generator<Snapshot> {
+/**
+ * `ids` is mutated in lockstep with `array`: every write to a slot also writes
+ * the moving element's identity into that slot. The trace runner samples it at
+ * each yield, which is what lets the UI animate a bar instead of remounting it,
+ * and what makes stability observable for repeated values.
+ */
+export function* quickSortGenerator(
+  arr: number[],
+  ids: string[] = arr.map((_, i) => `el-${i}`),
+): Generator<Snapshot> {
   // Work on a shallow copy to prevent side-effects during pre-computation
   const array = [...arr];
   const stack: string[] = [];
@@ -111,6 +120,9 @@ export function* quickSortGenerator(arr: number[]): Generator<Snapshot> {
           const temp = array[i];
           array[i] = array[j];
           array[j] = temp;
+          const tempId = ids[i];
+          ids[i] = ids[j];
+          ids[j] = tempId;
 
           // Yield post-swap state to show completion
           yield {
@@ -152,6 +164,9 @@ export function* quickSortGenerator(arr: number[]): Generator<Snapshot> {
     const temp = array[pivotPlacementIdx];
     array[pivotPlacementIdx] = array[high];
     array[high] = temp;
+    const tempId = ids[pivotPlacementIdx];
+    ids[pivotPlacementIdx] = ids[high];
+    ids[high] = tempId;
 
     // Yield completed partition placement
     yield {
@@ -218,7 +233,7 @@ export function* quickSortGenerator(arr: number[]): Generator<Snapshot> {
     swapping: [],
     pivot: null,
     lineNumber: 0,
-    description: "Success! The array is fully sorted and in stable, non-decreasing order.",
+    description: "Success! The array is fully sorted in non-decreasing order. Note that QuickSort is not stable: equal keys may have swapped places.",
     callStack: [...stack]
   };
 }

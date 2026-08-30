@@ -6,6 +6,13 @@
 
 ## 🚀 Key Features
 
+### 0. Stability, Made Observable
+Repeated values are tagged `a`, `b`, `c` in input order and tracked by identity
+through the entire trace. If the tags still read alphabetically at the end, the
+sort preserved the relative order of equal keys — and if they do not, you just
+watched why stability matters. Element identity comes from the generators
+themselves, so it survives merging, shifting and bucket writeback.
+
 ### 1. Dynamic Visualizations Arena
 * **Classic Solo Mode**: Focus on a single sorting algorithm, tracking pointer movements, state descriptions, and dynamic memory allocations step-by-step.
 * **Side-by-Side Race Mode**: Synced computational race tracks to compare execution timelines, swap frequencies, and space/time efficiencies of any two algorithms side-by-side.
@@ -26,13 +33,18 @@ Unlike standard visualizers that only show bars, SortClash updates live auxiliar
 
 ### 5. Extended Preset Vectors Library
 * Benchmark algorithms against custom comma-separated vectors or standard presets:
-  * 🎲 **Random**: Shuffled fisher-yates vector.
-  * 🔄 **Reversed**: Descending values (worst-case scenario).
-  * 📈 **Nearly Sorted**: Mostly ordered values with slight perturbations.
-  * 💎 **Few Unique**: Values clustered around a few repeating items.
-  * 🪚 **Sawtooth Wave**: Pre-grouped ascending segments.
+  * 🎲 **Random**: Shuffled Fisher-Yates vector of distinct values.
+  * ⬆️ **Sorted**: Already ascending — the best case for Insertion and Bubble, the worst for QuickSort.
+  * 🔄 **Reversed**: Descending values, maximum inversions.
+  * 📈 **Nearly Sorted**: Mostly ordered with a single transposition.
+  * 💎 **Few Unique**: Three repeating values — the clearest stability demo.
+  * ⚖️ **All Equal**: Every key identical, the degenerate partitioning case.
+  * 🪚 **Sawtooth**: Pre-grouped ascending segments.
   * 📐 **Pyramid**: Symmetric rise and fall (bell curve).
-  * 🏔️ **Double Peak**: Symmetrical double hills with duplicate values (ideal for testing stable sorting).
+  * 🏔️ **Double Peak**: Symmetrical double hills, every value repeated.
+
+Plus a **worst case** button that loads the exact arrangement the selected
+algorithm handles least well, with a sentence explaining why it hurts.
 
 ---
 
@@ -47,9 +59,11 @@ Switch between four custom dark/light aesthetic modes designed for maximum visua
 
 ## 📂 Codebase Tour
 ```bash
-AuroraFlow-Visualizer/
+SortClash/
 ├── src/
 │   ├── algorithms/       # generator-based sorting implementations
+│   │   ├── index.ts      # registry: definitions, generators, metadata
+│   │   ├── heapsort.ts
 │   │   ├── bubblesort.ts
 │   │   ├── countingsort.ts
 │   │   ├── insertionsort.ts
@@ -63,14 +77,55 @@ AuroraFlow-Visualizer/
 │   │   ├── ControlsPanel.tsx        # Preset, size, speed, and audio controllers
 │   │   ├── BentoCard.tsx            # Styled glassmorphic container cards
 │   │   └── RecursionTree.tsx        # Binary tree for divide-and-conquer splits
+│   │   ├── HeapTreePanel.tsx        # Array drawn as the binary heap it is
+│   │   ├── StabilityPanel.tsx       # Tagged duplicates + stability verdict
+│   │   ├── ShortcutsOverlay.tsx     # Keyboard reference, opened with `?`
+│   │   └── landing/                 # Marketing surface
+│   │       ├── LandingPage.tsx      # Hero, features, algorithm table, FAQ
+│   │       ├── LandingHeroDemo.tsx  # Self-running trace in the hero
+│   │       └── landingTheme.ts      # Per-theme design tokens
 │   ├── utils/
 │   │   ├── audioEngine.ts  # Web Audio API Synth player
-│   │   └── dataEngine.ts   # Custom vector generators & parsers
-│   ├── App.tsx             # Core application coordinator & URL sync
+│   │   ├── dataEngine.ts   # Vector generators, presets, worst cases
+│   │   ├── sortTrace.ts    # Trace runner, counters, stability detection
+│   │   └── useReducedMotion.ts # prefers-reduced-motion hook
+│   ├── App.tsx             # Landing ⇄ arena router (lazy-loads the arena)
+│   ├── Arena.tsx           # Core application coordinator & URL sync
 │   ├── types.ts            # Type definitions and interfaces
 │   └── main.tsx            # DOM mounting entrypoint
 └── package.json
 ```
+
+---
+
+## 🚪 Routing
+
+There is no router dependency. A single `app=1` query flag decides which surface renders:
+
+| URL | Renders |
+| --- | --- |
+| `/` | Landing page |
+| `/?theme=washi` | Landing page, Washi theme |
+| `/?app=1&algo=radixsort` | Arena, Radix Sort in solo mode |
+| `/?app=1&mode=race&algoA=quicksort&algoB=bubblesort` | Arena, race mode |
+
+Landing-page CTAs write the query string, then mount the arena — which reads the params
+once on mount. The arena lives in its own lazily-loaded chunk, so a first-time visitor
+downloads the landing page only (~79 kB gzip) and pays for the arena (~71 kB gzip) when
+they launch it. Browser back and forward move between the two surfaces.
+
+---
+
+## ⌨️ Keyboard
+
+| Key | Action |
+| --- | --- |
+| `Space` | Play / pause |
+| `←` `→` | Step one frame |
+| `R` | Reset to frame 1 |
+| `?` | Open the shortcut reference |
+
+Shortcuts are suppressed while a text field is focused.
 
 ---
 
@@ -92,7 +147,21 @@ Open `http://localhost:3000` in your web browser.
 npm run lint
 ```
 
-### 4. Build Production Bundle
+### 4. Run the Algorithm Tests
+```bash
+npm test
+```
+Drains all eight generators across seven inputs and asserts sortedness, multiset
+preservation, pseudocode line bounds, element-identity survival and stability
+claims — 544 checks, no test framework required.
+
+### 5. Build Production Bundle
 ```bash
 npm run build
+```
+
+### Regenerating the social image
+`public/og.jpg` is rendered from `public/og.svg`. After editing the SVG:
+```bash
+qlmanage -t -s 1200 -o /tmp/og public/og.svg && sips --cropToHeightWidth 630 1200 /tmp/og/og.svg.png --out /tmp/og/crop.png && sips -s format jpeg -s formatOptions 90 /tmp/og/crop.png --out public/og.jpg
 ```

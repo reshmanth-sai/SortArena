@@ -16,6 +16,7 @@ export interface Snapshot {
     counts?: number[]; // For Counting Sort
     buckets?: Record<number, number[]>; // For Radix Sort (digit buckets)
     activeDigitIndex?: number; // For Radix Sort
+    heapSize?: number; // For Heap Sort (boundary between live heap and sorted tail)
     loopVariables?: {
       i?: number;
       j?: number;
@@ -25,7 +26,15 @@ export interface Snapshot {
   };
 }
 
-export type AlgorithmType = 'quicksort' | 'bubblesort' | 'mergesort' | 'insertionsort' | 'selectionsort' | 'countingsort' | 'radixsort';
+export type AlgorithmType =
+  | 'quicksort'
+  | 'mergesort'
+  | 'heapsort'
+  | 'insertionsort'
+  | 'selectionsort'
+  | 'bubblesort'
+  | 'countingsort'
+  | 'radixsort';
 
 export interface AlgorithmDefinition {
   id: AlgorithmType;

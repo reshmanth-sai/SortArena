@@ -4,9 +4,10 @@
  */
 
 import { useState, useTransition } from 'react';
-import { Play, Flame, RefreshCw, BarChart3, Info } from 'lucide-react';
+import { Flame, RefreshCw, BarChart3, Info } from 'lucide-react';
 import BentoCard from './BentoCard';
 import { AlgorithmType } from '../types';
+import { algorithmName } from '../algorithms';
 
 interface BenchmarkPanelProps {
   activeAlgorithm: AlgorithmType;
@@ -92,6 +93,35 @@ export default function BenchmarkPanel({
           arr[minIdx] = tmp;
           steps++;
         }
+      }
+    } else if (algoType === 'heapsort') {
+      const sift = (size: number, root: number) => {
+        let largest = root;
+        const left = 2 * root + 1;
+        const right = 2 * root + 2;
+        if (left < size) {
+          steps++;
+          if (arr[left] > arr[largest]) largest = left;
+        }
+        if (right < size) {
+          steps++;
+          if (arr[right] > arr[largest]) largest = right;
+        }
+        if (largest !== root) {
+          const tmp = arr[root];
+          arr[root] = arr[largest];
+          arr[largest] = tmp;
+          steps++;
+          sift(size, largest);
+        }
+      };
+      for (let i = Math.floor(n / 2) - 1; i >= 0; i--) sift(n, i);
+      for (let end = n - 1; end > 0; end--) {
+        const tmp = arr[0];
+        arr[0] = arr[end];
+        arr[end] = tmp;
+        steps++;
+        sift(end, 0);
       }
     } else if (algoType === 'quicksort') {
       const qsort = (low: number, high: number) => {
@@ -284,18 +314,7 @@ export default function BenchmarkPanel({
     });
   };
 
-  const getAlgoLabel = (type: AlgorithmType) => {
-    const labels: Record<AlgorithmType, string> = {
-      quicksort: 'QuickSort',
-      mergesort: 'MergeSort',
-      bubblesort: 'BubbleSort',
-      insertionsort: 'InsertionSort',
-      selectionsort: 'SelectionSort',
-      countingsort: 'CountingSort',
-      radixsort: 'RadixSort'
-    };
-    return labels[type];
-  };
+  const getAlgoLabel = (type: AlgorithmType) => algorithmName(type);
 
   return (
     <BentoCard

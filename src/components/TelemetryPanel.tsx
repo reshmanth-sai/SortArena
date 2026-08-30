@@ -3,8 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useMemo } from 'react';
-import { Cpu, Zap, Box, Compass, Info } from 'lucide-react';
+import { Cpu, Compass, Info } from 'lucide-react';
 import BentoCard from './BentoCard';
 import { AlgorithmType } from '../types';
 
@@ -44,6 +43,11 @@ const COMPLEXITY_EXPLANATIONS: Record<AlgorithmType, ComplexityExplanations> = {
     average: "Guarantees log(n) subdivision splits with linear O(n) merging work on every recursion tier.",
     worst: "Guaranteed O(n log n) because splits are strictly binary and independent of element values or positions.",
     space: "Allocates a temporary auxiliary workspace array of size n to reconstruct sorted portions."
+  },
+  heapsort: {
+    average: "Builds the max-heap in O(n), then performs n extractions that each sift a leaf value back down O(log n) levels.",
+    worst: "Guaranteed O(n log n): heap depth is log n regardless of input order, so there is no arrangement that degrades it.",
+    space: "Reshapes the array into a heap in-place; only the recursive sift-down frames use extra room."
   },
   bubblesort: {
     average: "Requires nested loops to bubble subsequent out-of-order elements, averaging n*(n-1)/4 operations.",
@@ -94,6 +98,17 @@ const COMPLEXITY_MAP: Record<AlgorithmType, ComplexityData> = {
     spaceBadge: 'O(n) Aux Space',
     spaceSeverity: 'amber',
     description: 'Guarantees uniform performance and absolute stability at the cost of O(n) auxiliary frame storage.'
+  },
+  heapsort: {
+    id: 'heapsort',
+    name: 'Heap Sort',
+    worst: 'O(n log n)',
+    average: 'O(n log n)',
+    best: 'O(n log n)',
+    space: 'O(1)',
+    spaceBadge: 'O(1) In-Place',
+    spaceSeverity: 'green',
+    description: 'The only sort here that is both O(n log n) in the worst case and O(1) in memory — paid for with unstable output and poor cache locality.'
   },
   bubblesort: {
     id: 'bubblesort',

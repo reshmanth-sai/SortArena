@@ -35,13 +35,24 @@ export const MergeSortDefinition: AlgorithmDefinition = {
   ]
 };
 
-export function* mergeSortGenerator(arr: number[]): Generator<Snapshot> {
+/**
+ * `ids` is mutated in lockstep with `array`: every write to a slot also writes
+ * the moving element's identity into that slot. The trace runner samples it at
+ * each yield, which is what lets the UI animate a bar instead of remounting it,
+ * and what makes stability observable for repeated values.
+ */
+export function* mergeSortGenerator(
+  arr: number[],
+  ids: string[] = arr.map((_, i) => `el-${i}`),
+): Generator<Snapshot> {
   const array = [...arr];
   const stack: string[] = [];
 
   function* merge(left: number, mid: number, right: number): Generator<Snapshot, void> {
     const L = array.slice(left, mid + 1);
     const R = array.slice(mid + 1, right + 1);
+    const LIds = ids.slice(left, mid + 1);
+    const RIds = ids.slice(mid + 1, right + 1);
 
     yield {
       array: [...array],
@@ -94,6 +105,7 @@ export function* mergeSortGenerator(arr: number[]): Generator<Snapshot> {
 
       if (L[i] <= R[j]) {
         array[k] = L[i];
+        ids[k] = LIds[i];
         
         yield {
           array: [...array],
@@ -108,6 +120,7 @@ export function* mergeSortGenerator(arr: number[]): Generator<Snapshot> {
         i++;
       } else {
         array[k] = R[j];
+        ids[k] = RIds[j];
 
         yield {
           array: [...array],
@@ -137,6 +150,7 @@ export function* mergeSortGenerator(arr: number[]): Generator<Snapshot> {
     // Copy remaining elements of L, if any
     while (i < L.length) {
       array[k] = L[i];
+      ids[k] = LIds[i];
 
       yield {
         array: [...array],
@@ -155,6 +169,7 @@ export function* mergeSortGenerator(arr: number[]): Generator<Snapshot> {
     // Copy remaining elements of R, if any
     while (j < R.length) {
       array[k] = R[j];
+      ids[k] = RIds[j];
 
       yield {
         array: [...array],

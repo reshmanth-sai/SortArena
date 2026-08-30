@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useMemo, useState, useRef, useEffect } from 'react';
+import { useMemo, useState, useRef } from 'react';
 import { motion } from 'motion/react';
 import { Snapshot } from '../types';
 import { Leaf, Sparkles, ArrowDown } from 'lucide-react';
@@ -14,6 +14,8 @@ interface VisualizerCanvasProps {
   arrayLength: number;
   theme: 'midnight' | 'washi' | 'nordic' | 'cyberpunk';
   algorithm: string;
+  /** elementId → 'a' | 'b' | … for values that appear more than once. */
+  duplicateTags?: Record<string, string>;
   onReorderElement?: (fromIdx: number, toIdx: number) => void;
   onPause?: () => void;
 }
@@ -23,6 +25,7 @@ export default function VisualizerCanvas({
   arrayLength, 
   theme,
   algorithm,
+  duplicateTags,
   onReorderElement,
   onPause
 }: VisualizerCanvasProps) {
@@ -505,7 +508,7 @@ export default function VisualizerCanvas({
                   className={`absolute bottom-full left-1/2 -translate-x-1/2 ${isPivot ? 'mb-9' : 'mb-5'} flex flex-col items-center z-30 pointer-events-none`}
                   id={`annotation-overlay-${idx}`}
                 >
-                  <div className={`px-2 py-0.5 rounded-md text-[9px] font-mono leading-none font-bold uppercase tracking-wider shadow-md whitespace-nowrap border ${annotationStyle}`}>
+                  <div className={`px-2 py-0.5 rounded-lg text-[9px] font-mono leading-none font-bold uppercase tracking-wider shadow-md whitespace-nowrap border ${annotationStyle}`}>
                     {isHovered ? `${annotationText} [Val: ${value}]` : annotationText}
                   </div>
                   <div className={`w-1.5 h-1.5 rotate-45 -mt-0.5 border-r border-b ${arrowStyle}`} />
@@ -522,6 +525,9 @@ export default function VisualizerCanvas({
                 }}
               >
                 {value}
+                {duplicateTags?.[barKey] && (
+                  <sub className="ml-0.5 text-[8px] opacity-90 font-bold">{duplicateTags[barKey]}</sub>
+                )}
               </div>
 
               {/* Mini index inside the bar */}
@@ -581,7 +587,7 @@ export default function VisualizerCanvas({
             }
             
             return (
-              <span key={i} className={`flex items-center justify-center min-w-[26px] h-5.5 px-1.5 rounded-md border text-[10px] leading-none transition-all duration-300 ${badgeClass}`}>
+              <span key={i} className={`flex items-center justify-center min-w-[26px] h-5.5 px-1.5 rounded-lg border text-[10px] leading-none transition-all duration-300 ${badgeClass}`}>
                 {val}
               </span>
             );
@@ -596,26 +602,26 @@ export default function VisualizerCanvas({
         id="canvas-footer-legend"
       >
         <div className="flex flex-wrap items-center gap-3">
-          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border shadow-xs ${legend.cardBg}`}>
+          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border shadow-xs ${legend.cardBg}`}>
             <span className={`w-2.5 h-2.5 rounded ${legend.idleBg}`} />
             <span className={legend.labelColor}>{legend.idleLabel}</span>
           </div>
 
-          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border shadow-xs ${legend.cardBg}`}>
+          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border shadow-xs ${legend.cardBg}`}>
             <span className={`w-2.5 h-2.5 rounded ${legend.compBg}`} />
             <span className={`${legend.compText} font-medium`}>
               {legend.compLabel}
             </span>
           </div>
 
-          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border shadow-xs ${legend.cardBg}`}>
+          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border shadow-xs ${legend.cardBg}`}>
             <span className={`w-2.5 h-2.5 rounded ${legend.swapBg}`} />
             <span className={`${legend.swapText} font-medium`}>
               {legend.swapLabel}
             </span>
           </div>
 
-          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border shadow-xs ${legend.cardBg}`}>
+          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border shadow-xs ${legend.cardBg}`}>
             <span className={`w-2.5 h-2.5 rounded ${legend.pivBg}`} />
             <span className={`${legend.pivText} font-medium`}>
               {legend.pivLabel}

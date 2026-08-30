@@ -27,7 +27,16 @@ export const CountingSortDefinition: AlgorithmDefinition = {
   ]
 };
 
-export function* countingSortGenerator(arr: number[]): Generator<Snapshot> {
+/**
+ * `ids` is mutated in lockstep with `array`: every write to a slot also writes
+ * the moving element's identity into that slot. The trace runner samples it at
+ * each yield, which is what lets the UI animate a bar instead of remounting it,
+ * and what makes stability observable for repeated values.
+ */
+export function* countingSortGenerator(
+  arr: number[],
+  ids: string[] = arr.map((_, i) => `el-${i}`),
+): Generator<Snapshot> {
   const array = [...arr];
   const n = array.length;
 
@@ -103,12 +112,14 @@ export function* countingSortGenerator(arr: number[]): Generator<Snapshot> {
   };
 
   const output = new Array(n).fill(0);
+  const outputIds: string[] = new Array(n).fill('');
 
   // Placement phase
   for (let i = n - 1; i >= 0; i--) {
     const val = array[i];
     const targetIdx = counts[val] - 1;
     output[targetIdx] = val;
+    outputIds[targetIdx] = ids[i];
     counts[val]--;
 
     yield {
@@ -126,6 +137,7 @@ export function* countingSortGenerator(arr: number[]): Generator<Snapshot> {
   // Write back sorted array
   for (let i = 0; i < n; i++) {
     array[i] = output[i];
+    ids[i] = outputIds[i];
     yield {
       array: [...array],
       comparing: [],

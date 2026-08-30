@@ -28,7 +28,16 @@ export const SelectionSortDefinition: AlgorithmDefinition = {
   ]
 };
 
-export function* selectionSortGenerator(arr: number[]): Generator<Snapshot> {
+/**
+ * `ids` is mutated in lockstep with `array`: every write to a slot also writes
+ * the moving element's identity into that slot. The trace runner samples it at
+ * each yield, which is what lets the UI animate a bar instead of remounting it,
+ * and what makes stability observable for repeated values.
+ */
+export function* selectionSortGenerator(
+  arr: number[],
+  ids: string[] = arr.map((_, i) => `el-${i}`),
+): Generator<Snapshot> {
   const array = [...arr];
   const n = array.length;
 
@@ -100,6 +109,9 @@ export function* selectionSortGenerator(arr: number[]): Generator<Snapshot> {
       const temp = array[i];
       array[i] = array[minIdx];
       array[minIdx] = temp;
+      const tempId = ids[i];
+      ids[i] = ids[minIdx];
+      ids[minIdx] = tempId;
 
       yield {
         array: [...array],
@@ -107,7 +119,7 @@ export function* selectionSortGenerator(arr: number[]): Generator<Snapshot> {
         swapping: [i, minIdx],
         pivot: null,
         lineNumber: 8,
-        description: `Swapped index ${i} with index ${minIdx}. Element ${array[i]} settled into its stable sorted place.`,
+        description: `Swapped index ${i} with index ${minIdx}. Element ${array[i]} is now in its final sorted place.`,
         callStack: [],
         auxiliaryState: { loopVariables: { i, j: n - 1, minIdx } }
       };
@@ -131,7 +143,7 @@ export function* selectionSortGenerator(arr: number[]): Generator<Snapshot> {
     swapping: [],
     pivot: null,
     lineNumber: 0,
-    description: 'Selection Sort completed successfully! Every element is stably positioned.',
+    description: 'Selection Sort complete. Exactly n - 1 swaps, every time — but those long-range swaps are what make it unstable.',
     callStack: [],
     auxiliaryState: { loopVariables: { i: n - 1, j: n - 1, minIdx: n - 1 } }
   };

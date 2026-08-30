@@ -174,3 +174,52 @@ body.light-theme::-webkit-scrollbar-thumb {
   border-radius: 9999px;
   border: 1px solid rgba(255, 255, 255, 0.4);
 }
+
+/* --- ANCHOR SCROLLING (landing page in-page nav) --- */
+html {
+  scroll-behavior: smooth;
+}
+
+/* --- VISIBLE KEYBOARD FOCUS ---
+   The glass surfaces wash out the UA default ring, so keyboard users lose
+   their place. This restores a high-contrast, theme-aware focus indicator
+   without adding a ring for mouse users. */
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.dark-theme :focus-visible {
+  outline-color: #22d3ee;
+}
+
+.light-theme :focus-visible {
+  outline-color: #B36A42;
+}
+
+/* --- REDUCED MOTION ---
+   Ambient orbs, the 0.5s cross-fade on every element, and hover springs are
+   decorative. Users who ask for less motion get a static, instant UI. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-drift,
+  .animate-float-1,
+  .animate-float-2,
+  .animate-float-3,
+  .animate-spin-slow {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

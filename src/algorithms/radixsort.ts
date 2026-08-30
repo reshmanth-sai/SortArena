@@ -23,7 +23,16 @@ export const RadixSortDefinition: AlgorithmDefinition = {
   ]
 };
 
-export function* radixSortGenerator(arr: number[]): Generator<Snapshot> {
+/**
+ * `ids` is mutated in lockstep with `array`: every write to a slot also writes
+ * the moving element's identity into that slot. The trace runner samples it at
+ * each yield, which is what lets the UI animate a bar instead of remounting it,
+ * and what makes stability observable for repeated values.
+ */
+export function* radixSortGenerator(
+  arr: number[],
+  ids: string[] = arr.map((_, i) => `el-${i}`),
+): Generator<Snapshot> {
   const array = [...arr];
   const n = array.length;
   
@@ -93,6 +102,7 @@ export function* radixSortGenerator(arr: number[]): Generator<Snapshot> {
     };
 
     const output = new Array(n).fill(0);
+    const outputIds: string[] = new Array(n).fill('');
     const count = new Array(10).fill(0);
 
     // Track buckets progressively during counting phase
@@ -131,6 +141,7 @@ export function* radixSortGenerator(arr: number[]): Generator<Snapshot> {
       const digit = Math.floor(val / exp) % 10;
       const targetIdx = count[digit] - 1;
       output[targetIdx] = val;
+      outputIds[targetIdx] = ids[i];
       count[digit]--;
     }
 
@@ -140,6 +151,7 @@ export function* radixSortGenerator(arr: number[]): Generator<Snapshot> {
     // Write output back to main array so the user can see elements reorder by digit prefix
     for (let i = 0; i < n; i++) {
       array[i] = output[i];
+      ids[i] = outputIds[i];
       
       // Remove elements from buckets as they write back to the main array
       const digit = Math.floor(output[i] / exp) % 10;
